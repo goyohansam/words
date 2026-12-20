@@ -1,9 +1,9 @@
-// 낱말 탐험대 — 선생님용 화면: 진도표(학생 × 30일) · 구역별 맞힌 비율 · 많이 틀린 낱말 · 엑셀로 받기 (보기 전용)
+// 낱말 탐험대 — 선생님용 화면: 진도표(학생 × 30일, 여행 두 번) · 구역별 맞힌 비율 · 많이 틀린 낱말 · 엑셀로 받기 (보기 전용)
 (function () {
   'use strict';
   var ZONES = window.ZONES, ZORDER = window.ZORDER, BANKS = window.BANKS, W = window.W;
   var $ = function (id) { return document.getElementById(id); };
-  var API = null, rows = [], sort = 'recent', missZone = 'all', first = false;
+  var API = null, rows = [], sort = 'recent', missZone = 'all', first = false, tj = 0;   // tj: 진도표에 보이는 여행(0 첫 번째, 1 두 번째)
 
   function view(id) { ['t-gate', 't-list'].forEach(function (v) { $(v).classList.toggle('on', v === id); }); window.scrollTo(0, 0); }
   function sub(t) { $('gate-sub').textContent = t; }
@@ -29,7 +29,7 @@
   function norm(d) {
     var days = d.days || {}, ok = d.ok || {}, w = d.w || {}, miss = d.miss || {}, walked = Array.isArray(d.walked) ? d.walked : [];
     var prog = d.prog && d.prog.kind === 'day' ? d.prog : null, cells = [], done = 0, again = 0, n;
-    for (n = 1; n <= 30; n++) {
+    for (n = 1; n <= W.LAST; n++) {
       var x = days[n], live = prog && +prog.day === n && prog.res ? Object.keys(prog.res).length : 0;
       if (x) { done++; again += +x.r || 0; cells.push({ step: +x.r > 0 ? 3 : 2, b: +x.b || 0, t: +x.t || 0, r: +x.r || 0, live: live }); }
       else cells.push({ step: live ? 1 : 0, b: 0, t: 0, r: 0, live: live });
@@ -61,11 +61,12 @@
   }
   function cellText(c) { return c.step === 0 ? '·' : c.step === 1 ? c.live : c.b; }
   function cellTip(c, day) {
-    var head = day + '일 ' + W.dayName(day);
+    var head = dayHead(day);
     if (c.step === 0) return head + ' · 아직';
     if (c.step === 1) return head + ' · 걷는 중(' + c.live + '문제 풂)';
     return head + ' · ' + c.t + '문제 중 ' + c.b + '개 맞힘' + (c.r ? ' · 다시 걸음 ' + c.r + '번' : '') + (c.live ? ' · 지금 다시 걷는 중' : '');
   }
+  function dayHead(day) { return (W.jOf(day) ? '두 번째 여행 ' : '') + W.dIn(day) + '일 ' + W.dayName(day); }
   function dayFill(day) { var z = ZONES[W.dayKind(day)]; return z ? z.fill : '#EEF3F9'; }
 
   function sorted() {
@@ -80,19 +81,20 @@
     var stats = [
       [rows.length, '명', '학생'],
       [rows.filter(function (r) { return r.week > 0; }).length, '명', '이번 주에 온 학생'],
-      [rows.filter(function (r) { return r.done >= 30; }).length, '명', '30일을 다 걸은 학생'],
+      [rows.filter(function (r) { return r.cells[29].step >= 2; }).length, '명', '30일을 다 걸은 학생'],
       [rows.reduce(function (s, r) { return s + r.acorns; }, 0), '알', '모두가 모은 도토리']
     ];
     $('t-stats').innerHTML = stats.map(function (x) { return '<div class="t-stat"><b>' + x[0] + '<small>' + x[1] + '</small></b><span>' + x[2] + '</span></div>'; }).join('');
 
     // 진도표
     var head = '<tr><th class="nm">별명</th>', n;
-    for (n = 1; n <= 30; n++) head += '<th class="d" style="background:' + dayFill(n) + '" title="' + esc(n + '일 ' + W.dayName(n)) + '">' + n + '</th>';
+    var off = 30 * tj;
+    for (n = 1; n <= 30; n++) head += '<th class="d" style="background:' + dayFill(n + off) + '" title="' + esc(dayHead(n + off)) + '">' + n + '</th>';
     head += '<th>걸은 칸</th><th>다시 걸음</th><th>도토리</th><th>오답 낱말장</th><th>걸은 날</th><th>이번 주</th><th>마지막으로 온 때</th></tr>';
     $('t-table').innerHTML = head + sorted().map(function (r) {
       return '<tr><td class="nm" title="' + esc(r.name) + '">' + esc(r.name) + '</td>'
-        + r.cells.map(function (c, i) { return '<td><span class="cell s' + c.step + '" title="' + esc(cellTip(c, i + 1)) + '">' + cellText(c) + '</span></td>'; }).join('')
-        + '<td class="num">' + r.done + '/30</td><td class="num">' + r.again + '번</td><td class="num">' + r.acorns + '알</td><td class="num">' + r.wrong + '개</td>'
+        + r.cells.slice(off, off + 30).map(function (c, i) { return '<td><span class="cell s' + c.step + '" title="' + esc(cellTip(c, i + 1 + off)) + '">' + cellText(c) + '</span></td>'; }).join('')
+        + '<td class="num">' + r.cells.slice(off, off + 30).filter(function (c) { return c.step >= 2; }).length + '/30</td><td class="num">' + r.again + '번</td><td class="num">' + r.acorns + '알</td><td class="num">' + r.wrong + '개</td>'
         + '<td class="num">' + r.walked + '일</td><td class="num">' + r.week + '일</td><td class="dim">' + when(r.at) + '</td></tr>';
     }).join('');
     $('t-empty').classList.toggle('hidden', rows.length > 0);
@@ -133,7 +135,7 @@
 
   function csv() {
     var q = function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }, cols = ['별명'], n;
-    for (n = 1; n <= 30; n++) cols.push(n + '일 ' + W.dayName(n));
+    for (n = 1; n <= W.LAST; n++) cols.push(dayHead(n));
     cols = cols.concat(['걸은 칸', '다시 걸음', '도토리', '오답 낱말장', '걸은 날', '이번 주에 온 날', '마지막으로 온 때']);
     var lines = [cols.map(q).join(',')];
     sorted().forEach(function (r) {
@@ -205,6 +207,13 @@
   $('t-refresh').onclick = load;
   $('t-csv').onclick = csv;
   $('t-leave').onclick = async function () { try { await API.leave(); } catch (e) {} location.reload(); };
+  $('t-jr').onclick = function (e) {
+    var b = e.target.closest ? e.target.closest('[data-j]') : null;
+    if (!b) return;
+    tj = +b.dataset.j;
+    Array.prototype.forEach.call($('t-jr').children, function (x) { x.classList.toggle('on', x === b); });
+    render();
+  };
   $('t-sort').onclick = function (e) {
     var b = e.target.closest('button');
     if (!b) return;

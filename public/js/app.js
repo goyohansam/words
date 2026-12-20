@@ -30,7 +30,8 @@
 
   // 문제 번호·낱말 꺼내기·30일 차례는 data.js 의 window.W 에 있습니다(선생님 화면과 함께 씀).
   var W = window.W, mkId = W.mkId, zOf = W.zOf, iOf = W.iOf, itemOf = W.itemOf, validId = W.validId,
-    wordOf = W.wordOf, meanOf = W.meanOf, exOf = W.exOf, sayOf = W.sayOf, dayKind = W.dayKind, dayName = W.dayName;
+    wordOf = W.wordOf, meanOf = W.meanOf, exOf = W.exOf, sayOf = W.sayOf, dayKind = W.dayKind, dayName = W.dayName,
+    LAST = W.LAST, FIRST = W.FIRST, jOf = W.jOf, dIn = W.dIn, dayLabel = W.dayLabel;
 
   // ═══════════ 30일 차례 ═══════════
   // 분류·선잇기는 갈래(고유어/한자어/외래어, 비슷한말/반대말)가 골고루 나오도록 차례를 섞어 둡니다.
@@ -44,7 +45,7 @@
 
   // 구역 날의 문제: 같은 날은 늘 같은 문제, 주가 다르면 새 문제
   function idsForDay(zone, day) {
-    var week = Math.floor((day - 1) / 7), out = [], k;
+    var week = Math.floor((dIn(day) - 1) / 7) + 4 * jOf(day), out = [], k;     // 두 번째 여행은 5~8주째 문제
     if (zone === 'kwangye') {
       var yu = [], ban = [];
       BANKS.kwangye.forEach(function (it, i) { (it.rel === '유의' ? yu : ban).push(i); });
@@ -57,6 +58,13 @@
     for (k = 0; k < n; k++) out.push(mkId(zone, order[(week * n + k) % order.length]));
     return out;
   }
+  // 두 번째 여행에서 새로 만나는 문제(구역마다)
+  function pool2(z) {
+    if (z === 'bunryu') return ORDER.bunryu.slice(36);
+    var a = [];
+    for (var i = FIRST[z]; i < BANKS[z].length; i++) a.push(i);
+    return a;
+  }
   function picksForDay(day) {
     var kind = dayKind(day), r, out = [];
     if (ZONES[kind]) return idsForDay(kind, day);
@@ -66,15 +74,17 @@
       return out;
     }
     if (kind === 'mixed') {                       // 여섯 구역에서 하나씩(늘 같은 문제)
+      if (jOf(day)) { r = rng(5959); ZORDER.forEach(function (z) { var pl = pool2(z); out.push(mkId(z, pl[Math.floor(r() * pl.length)])); }); return out; }
       r = rng(2929);
-      ZORDER.forEach(function (z) { out.push(mkId(z, Math.floor(r() * BANKS[z].length))); });
+      ZORDER.forEach(function (z) { out.push(mkId(z, Math.floor(r() * FIRST[z]))); });
       return out;
     }
     // 졸업 산책 10문제: 틀렸던 낱말 먼저, 모자라면 여섯 구역에서 골고루
     out = wrongIds().slice(0, 10);
-    r = rng(3030);
+    var two = jOf(day);
+    r = rng(two ? 6060 : 3030);
     for (var n = 0; out.length < 10 && n < 300; n++) {
-      var z = ZORDER[n % ZORDER.length], id = mkId(z, Math.floor(r() * BANKS[z].length));
+      var z = ZORDER[n % ZORDER.length], pl = two ? pool2(z) : null, id = mkId(z, two ? pl[Math.floor(r() * pl.length)] : Math.floor(r() * FIRST[z]));
       if (out.indexOf(id) < 0) out.push(id);
     }
     return out;
@@ -100,7 +110,7 @@
     if (['day', 'zone', 'wrong', 'free'].indexOf(p.kind) < 0) return null;
     if (!Array.isArray(p.ids) || !p.ids.length || p.ids.length > 10 || !p.ids.every(validId)) return null;
     var o = { kind: p.kind, ids: p.ids.slice(), res: {}, put: {}, at: +p.at }, k;
-    if (p.kind === 'day') { o.day = Math.floor(+p.day); if (!(o.day >= 1 && o.day <= 30)) return null; }
+    if (p.kind === 'day') { o.day = Math.floor(+p.day); if (!(o.day >= 1 && o.day <= LAST)) return null; }
     if (p.kind === 'zone') { if (!ZONES[p.zone]) return null; o.zone = p.zone; }
     if (p.res && typeof p.res === 'object') for (k in p.res) if (o.ids.indexOf(k) >= 0) o.res[k] = p.res[k] ? 1 : 0;
     if (p.put && typeof p.put === 'object') for (k in p.put) if (o.ids.indexOf(k) >= 0 && p.put[k]) o.put[k] = 1;
@@ -114,7 +124,7 @@
     if (typeof x.key === 'string' && !key) o.key = x.key;
     o.at = +x.at || 0;
     o.dirty = !!x.dirty;
-    for (d = 1; d <= 30; d++) {
+    for (d = 1; d <= LAST; d++) {
       var v = x.days && x.days[d];
       if (v && typeof v === 'object') o.days[d] = { b: Math.max(0, Math.min(10, Math.floor(+v.b || 0))), t: Math.max(0, Math.min(10, Math.floor(+v.t || 0))), r: Math.max(0, Math.floor(+v.r || 0)), at: +v.at || 0 };
     }
@@ -142,7 +152,7 @@
     var o = newState(a.nick, a.key), k, d;
     o.at = Math.max(a.at || 0, b.at || 0);
     o.dirty = !!a.dirty;
-    for (d = 1; d <= 30; d++) {
+    for (d = 1; d <= LAST; d++) {
       var da = a.days[d], db = b.days[d];
       if (da || db) {
         da = da || db; db = db || da;
@@ -190,16 +200,24 @@
   }
 
   // ═══════════ 규칙 ═══════════
-  function doneCount() { var n = 0; for (var d = 1; d <= 30; d++) { if (S.days[d]) n++; else break; } return n; }
-  function curDay() { return Math.min(30, doneCount() + 1); }      // 지금 걸을 차례인 날
-  function graduated() { return !!S.days[30]; }
+  function doneCount() { var n = 0; for (var d = 1; d <= LAST; d++) { if (S.days[d]) n++; else break; } return n; }
+  function curDay() { return Math.min(LAST, doneCount() + 1); }    // 지금 걸을 차례인 날
+  function graduated() { return !!S.days[LAST]; }                  // 두 여행을 모두 끝냄(자유 산책이 열림)
+  function second() { return !!S.days[30]; }                       // 두 번째 여행이 열렸는지
+  // 지금 열려 있는 문제 수(두 번째 여행이 열리면 창고 자리가 늘어납니다)
+  function openTotal(z) { return second() ? BANKS[z].length : FIRST[z]; }
   function acornCount() { var n = 0; ZORDER.forEach(function (z) { n += (S.ok[z] || []).length; }); return n; }
   function wrongIds() {
     return Object.keys(S.w).filter(function (k) { return S.w[k] > 0 && validId(k); }).sort(function (p, q) { return S.w[p] - S.w[q]; });
   }
-  // 친구 하트: 그 구역의 날(4번)을 끝낸 횟수
-  function hearts(z) { var zi = ZORDER.indexOf(z), n = 0; for (var k = 0; k < 4; k++) if (S.days[zi + 1 + 7 * k]) n++; return n; }
-  function heartsHTML(n) { var s = ''; for (var i = 0; i < 4; i++) s += i < n ? Art.ICON.heartOn : Art.ICON.heartOff; return '<span class="hearts" aria-label="하트 ' + n + '칸">' + s + '</span>'; }
+  // 친구 하트: 그 구역의 날(여행마다 4번)을 끝낸 횟수. 두 번째 여행에서는 하트가 금빛으로 바뀝니다(5~8).
+  function hearts(z) { var zi = ZORDER.indexOf(z), n = 0; for (var k = 0; k < 8; k++) if (S.days[zi + 1 + 7 * (k % 4) + 30 * Math.floor(k / 4)]) n++; return n; }
+  var HEART_GOLD = Art.ICON.heartOn.replace('#F29DBC', '#F2B632');
+  function heartsHTML(n) {
+    var s = '';
+    for (var i = 0; i < 4; i++) s += i < n - 4 ? HEART_GOLD : i < n ? Art.ICON.heartOn : Art.ICON.heartOff;
+    return '<span class="hearts" aria-label="' + (n > 4 ? '하트 4칸, 그 가운데 금빛 ' + (n - 4) + '칸' : '하트 ' + n + '칸') + '">' + s + '</span>';
+  }
   function answered(p) { return p && p.res ? Object.keys(p.res).length : 0; }
   // 이번 주(월~일) 날짜 7개
   function weekDates() {
@@ -209,7 +227,7 @@
   }
 
   // ═══════════ 화면 바꾸기 ═══════════
-  var VIEWS = ['login', 'home', 'walk', 'done', 'dex', 'wrong'];
+  var VIEWS = ['login', 'home', 'walk', 'done', 'dex', 'wrong', 'play'];
   var view = '';
   function show(name) {
     view = name;
@@ -325,9 +343,11 @@
 
   // ═══════════ 홈: 산책길 지도 ═══════════
   var mapWeek = -1;      // 지금 보고 있는 주(0~3, 4는 마지막 길)
+  var mapJ = 0;          // 지금 보고 있는 여행(0 첫 번째, 1 두 번째)
   function showHome() {
     play = null;
-    if (mapWeek < 0) mapWeek = Math.min(4, Math.floor((curDay() - 1) / 7));
+    if (mapWeek < 0) { mapJ = jOf(curDay()); mapWeek = Math.min(4, Math.floor((dIn(curDay()) - 1) / 7)); }
+    if (!second()) mapJ = 0;
     renderHome();
     show('home');
   }
@@ -336,12 +356,25 @@
     var cur = curDay(), grad = graduated(), kind = dayKind(cur);
     // 인사
     var hello = $('hello');
-    if (grad) hello.innerHTML = esc(S.nick) + ' 님, 30일을 모두 걸었어요!';
+    if (grad) hello.innerHTML = esc(S.nick) + ' 님, 두 번째 여행까지 모두 걸었어요!';
     else {
       var z = ZONES[kind];
       hello.innerHTML = esc(S.nick) + ' 님, 오늘은 <b style="background:' + (z ? z.fill : '#fff') + '">' + esc(dayName(cur)) + '</b>'
         + (z ? '에 가는 날!' : kind === 'mixed' ? '을 떠나는 날!' : '을 하는 날!');
     }
+    // 여행 고르기(두 번째 여행이 열린 뒤에만 보임)
+    var jr = $('journeys');
+    jr.innerHTML = '';
+    jr.classList.toggle('hidden', !second());
+    if (second()) ['첫 번째 여행', '두 번째 여행'].forEach(function (name, j) {
+      var b = document.createElement('button');
+      b.className = j === mapJ ? 'on' : '';
+      b.textContent = name;
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', j === mapJ ? 'true' : 'false');
+      b.onclick = function () { mapJ = j; mapWeek = 0; renderHome(); };
+      jr.appendChild(b);
+    });
     // 주 고르기
     var weeks = $('weeks');
     weeks.innerHTML = '';
@@ -358,7 +391,7 @@
     // 큰 단추
     var p = S.prog, start = $('btn-start');
     if (p && answered(p) > 0) start.textContent = '이어서 걷기 (' + answered(p) + '/' + p.ids.length + ')';
-    else start.textContent = grad ? '자유 산책' : cur + '일째 산책 시작';
+    else start.textContent = grad ? '자유 산책' : jOf(cur) ? '두 번째 여행 · ' + dIn(cur) + '일째 시작' : cur + '일째 산책 시작';
     // 숫자 칸
     var wd = weekDates(), paws = wd.map(function (d) { return S.walked.indexOf(d) >= 0 ? Art.ICON.pawOn : Art.ICON.pawOff; }).join('');
     $('st-walk').innerHTML = '<span class="paws" aria-label="이번 주에 걸은 날">' + paws + '</span><span class="st-l">걸은 날 <b>' + S.walked.length + '일</b></span>';
@@ -373,7 +406,7 @@
   var P7 = [[44, 246], [118, 214], [192, 242], [264, 206], [258, 122], [176, 98], [92, 84]], P2 = [[92, 176], [220, 104]];
   function mapSVG(week) {
     var last = week >= 4, P = last ? P2 : P7, H = last ? 236 : 296, cur = curDay(), grad = graduated();
-    var days = last ? [29, 30] : P7.map(function (_, i) { return week * 7 + i + 1; });
+    var days = (last ? [29, 30] : P7.map(function (_, i) { return week * 7 + i + 1; })).map(function (d) { return d + 30 * mapJ; });
     var path = 'M' + P[0][0] + ' ' + P[0][1], i;
     for (i = 1; i < P.length; i++) { var a = P[i - 1], b = P[i]; path += ' Q' + ((a[0] + b[0]) / 2 + (i % 2 ? 10 : -10)) + ' ' + ((a[1] + b[1]) / 2 + (i % 2 ? -22 : 22)) + ' ' + b[0] + ' ' + b[1]; }
     var s = '<svg viewBox="0 0 312 ' + H + '" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="' + (last ? '마지막 길' : (week + 1) + '주째 길') + '">';
@@ -384,8 +417,8 @@
     days.forEach(function (day, n) {
       var p = P[n], kind = dayKind(day), z = ZONES[kind] || { fill: '#fff', deep: '#D6E2EF' }, d = S.days[day];
       var open = day <= cur || grad, isCur = day === cur && !grad;
-      var label = day + '일' + (kind === 'review' ? ' 복습' : kind === 'mixed' ? ' 종합' : kind === 'grad' ? ' 졸업' : '');
-      var say = day + '일째 ' + dayName(day) + (d ? ', 끝냄' + (d.r ? ', 다시 걸은 횟수 ' + d.r : '') : isCur ? ', 오늘 걸을 차례' : open ? '' : ', 아직 잠겨 있어요');
+      var label = dIn(day) + '일' + (kind === 'review' ? ' 복습' : kind === 'mixed' ? ' 종합' : kind === 'grad' ? ' 졸업' : '');
+      var say = dayLabel(day) + ' ' + dayName(day) + (d ? ', 끝냄' + (d.r ? ', 다시 걸은 횟수 ' + d.r : '') : isCur ? ', 오늘 걸을 차례' : open ? '' : ', 아직 잠겨 있어요');
       s += '<g class="stone' + (open ? ' open' : '') + '" data-day="' + day + '"' + (open ? ' role="button" tabindex="0"' : '') + ' aria-label="' + say + '">';
       s += '<g' + (open ? '' : ' opacity=".6"') + '><ellipse cx="' + p[0] + '" cy="' + (p[1] + 5) + '" rx="27" ry="24" fill="' + z.deep + '"/><ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="27" ry="24" fill="' + z.fill + '"/>';
       s += '<svg x="' + (p[0] - 17) + '" y="' + (p[1] - 18) + '" width="34" height="34" viewBox="0 0 64 64">' + Art.sceneIn(kind) + '</svg></g>';
@@ -410,7 +443,7 @@
     var box = $('zcards');
     box.innerHTML = '';
     ZORDER.forEach(function (zk) {
-      var z = ZONES[zk], n = (S.ok[zk] || []).length, tot = BANKS[zk].length, h = hearts(zk), rc = S.rc[zk] || 0;
+      var z = ZONES[zk], n = (S.ok[zk] || []).length, tot = Math.max(n, openTotal(zk)), h = hearts(zk), rc = S.rc[zk] || 0;
       var card = document.createElement('div');
       card.className = 'zcard';
       card.innerHTML = (h ? Art.friendBadge(zk, z.fill) : Art.sceneBadge(zk, z.fill))
@@ -865,17 +898,17 @@
     if (p.kind === 'day') {
       var kind = dayKind(p.day), z = ZONES[kind], d = S.days[p.day];
       if (p.first) {
-        title = p.day + '일째 산책 끝!'; stampSnd = true;
+        title = dayLabel(p.day) + ' 산책 끝!'; stampSnd = true;
         if (z) {
           var h = hearts(kind);
           extra = '<div class="zcard">' + Art.friendBadge(kind, z.fill, 'happy') + '<div class="zc-t"><div class="zc-n">'
-            + (h <= 1 ? esc(z.name) + '의 ' + esc(z.fname) + josa(z.fname, '과', '와') + ' 친구가 됐어요' : h >= 4 ? esc(z.fname) + josa(z.fname, '과', '와') + ' 단짝이 됐어요!' : esc(z.fname) + josa(z.fname, '과', '와') + ' 더 친해졌어요')
+            + (h <= 1 ? esc(z.name) + '의 ' + esc(z.fname) + josa(z.fname, '과', '와') + ' 친구가 됐어요' : h > 4 ? esc(z.fname) + josa(z.fname, '과', '와') + ' 금빛 하트를 나눴어요' : h === 4 ? esc(z.fname) + josa(z.fname, '과', '와') + ' 단짝이 됐어요!' : esc(z.fname) + josa(z.fname, '과', '와') + ' 더 친해졌어요')
             + '</div><div class="zc-s">' + heartsHTML(h) + '</div></div></div>';
         }
-        if (kind === 'review') { sub = (Math.floor((p.day - 1) / 7) + 1) + '주째 길을 다 걸었어요!'; big = true; }
+        if (kind === 'review') { sub = (jOf(p.day) ? '두 번째 여행 ' : '') + (Math.floor((dIn(p.day) - 1) / 7) + 1) + '주째 길을 다 걸었어요!'; big = true; }
         if (kind === 'grad') big = true;
       } else {
-        title = p.day + '일째 다시 걷기 끝!'; stampSnd = true;
+        title = dayLabel(p.day) + ' 다시 걷기 끝!'; stampSnd = true;
         sub = '작은 꽃 도장을 받았어요 · ' + d.r + '번째 다시 걷기';
         extra = '<div class="flowers" aria-hidden="true">' + new Array(Math.min(d.r, 5) + 1).join(Art.ICON.flower) + (d.r > 5 ? '<span>×' + d.r + '</span>' : '') + '</div>';
       }
@@ -904,22 +937,25 @@
       + '<h2 class="dn-title">' + esc(title) + '</h2>' + (sub ? '<p class="dn-sub">' + esc(sub) + '</p>' : '')
       + '<p class="dn-line">' + line + '</p>'
       + '<div class="dn-acorns' + (tot > 6 ? ' many' : '') + '" aria-hidden="true">' + p.ids.map(function (id) { return Art.acorn(p.res[id] === 1 ? '' : 'pale'); }).join('') + '</div>'
-      + extra + today + words + '<div class="dn-btns">' + btns + '</div>';
+      + extra + today + words + '<div class="dn-btns">' + btns + '<button class="btn soft" id="dn-play">한 판 더 놀기</button></div>';
     $('dn-home').onclick = function () { mapWeek = -1; showHome(); };
+    $('dn-play').onclick = function () { showPlay(p.ids); };
     if ($('dn-again')) $('dn-again').onclick = function () { if (p.kind === 'zone') startZone(p.zone); else startWrong(); };
     show('done');
     if (!p.shown) {                                  // 소리·축하는 한 번만
       p.shown = true;
       if (big) { Snd.bloom(); confetti(); } else if (stampSnd) Snd.stamp();
-      if (p.kind === 'day' && p.first && p.day === 30) graduate();
+      if (p.kind === 'day' && p.first && dIn(p.day) === 30) graduate(jOf(p.day));
     }
     syncNow();
   }
 
-  function graduate() {
+  function graduate(two) {
     ask({
-      art: Art.team(ZORDER), wide: true, title: '30일 완주를 축하해요!',
-      msg: '탐험가 졸업장\n' + S.nick + ' 님\n\n30일 낱말 산책을 모두 마쳤어요.\n낱말 창고에 도토리 ' + acornCount() + '알 · 걸은 날 ' + S.walked.length + '일\n\n이제 자유 산책이 열렸어요.',
+      art: Art.team(ZORDER), wide: true, title: two ? '두 번째 여행도 완주했어요!' : '30일 완주를 축하해요!',
+      msg: (two ? '으뜸 탐험가 졸업장\n' : '탐험가 졸업장\n') + S.nick + ' 님\n\n' + (two ? '두 번의 낱말 여행, 60일을 모두 마쳤어요.' : '30일 낱말 산책을 모두 마쳤어요.')
+        + '\n낱말 창고에 도토리 ' + acornCount() + '알 · 걸은 날 ' + S.walked.length + '일\n\n'
+        + (two ? '이제 자유 산책이 열렸어요.' : '두 번째 여행이 열렸어요.\n새 낱말 친구들이 기다려요.'),
       yes: '고마워요'
     });
   }
@@ -943,8 +979,7 @@
 
   // ═══════════ 낱말 창고 ═══════════
   // 구역마다 선반 하나. 모은 낱말은 카드로, 아직 못 만난 낱말은 빈 자리로 보입니다(낱말은 가려 둠).
-  var dexTab = 'all', wordId = null, ALL = 0;
-  ZORDER.forEach(function (z) { ALL += BANKS[z].length; });
+  var dexTab = 'all', wordId = null;
   function isFav(id) { return S.fav[id] > 0; }
   function has(id) { return (S.ok[zOf(id)] || []).indexOf(iOf(id)) >= 0; }
   function favIds() { return Object.keys(S.fav).filter(function (k) { return S.fav[k] > 0 && validId(k) && has(k); }).sort(function (p, q) { return S.fav[p] - S.fav[q]; }); }
@@ -967,7 +1002,7 @@
   function dexEmpty(box, art, msg) { box.innerHTML = '<div class="empty">' + art + '<p>' + msg + '</p></div>'; }
   function renderDex() {
     var total = acornCount(), favs = favIds();
-    $('dex-count').textContent = '쏙쏙이의 낱말 창고 · 도토리 ' + total + '알 / ' + ALL + '자리';
+    $('dex-count').textContent = '쏙쏙이의 낱말 창고 · 도토리 ' + total + '알 / ' + ZORDER.reduce(function (s, z) { return s + Math.max((S.ok[z] || []).length, openTotal(z)); }, 0) + '자리';
     var tabs = $('dex-tabs');
     tabs.innerHTML = '';
     function tab(key, html, label) {
@@ -996,7 +1031,7 @@
       return;
     }
     // 구역 선반: 모은 도토리 / 전체 자리
-    var zk = dexTab, z = ZONES[zk], got = (S.ok[zk] || []), tot = BANKS[zk].length, left = tot - got.length, h = hearts(zk);
+    var zk = dexTab, z = ZONES[zk], got = (S.ok[zk] || []), tot = Math.max(got.length, openTotal(zk)), left = tot - got.length, h = hearts(zk);
     var shelf = document.createElement('div');
     shelf.className = 'shelf';
     shelf.style.background = z.fill; shelf.style.boxShadow = '0 4px 0 ' + z.deep;
@@ -1053,6 +1088,164 @@
       $('wr-go').onclick = startWrong;
     }
     show('wrong');
+  }
+
+  // ═══════════ 놀이 한 판 ═══════════
+  // 산책을 끝낸 뒤 그날 만난 낱말로 하는 놀이. 점수도 기록도 남기지 않습니다.
+  var game = { ids: [], kind: 'cards' };
+  function showPlay(ids) { game.ids = ids.slice(); game.kind = 'cards'; show('play'); renderPlay(); }
+  function leavePlay() { if (play && play.closed) show('done'); else { mapWeek = -1; showHome(); } }
+  function allOkIds() { var a = []; ZORDER.forEach(function (z) { (S.ok[z] || []).forEach(function (i) { a.push(mkId(z, i)); }); }); return a; }
+  function allIds() { var a = []; ZORDER.forEach(function (z) { for (var i = 0, n = openTotal(z); i < n; i++) a.push(mkId(z, i)); }); return a; }
+  function renderPlay() {
+    var tabs = $('pl-tabs');
+    tabs.innerHTML = '';
+    [['cards', '카드 짝 맞추기'], ['order', '가나다 차례 놀이']].forEach(function (t) {
+      var b = document.createElement('button');
+      b.className = 'tab' + (game.kind === t[0] ? ' on' : '');
+      b.textContent = t[1];
+      b.onclick = function () { game.kind = t[0]; renderPlay(); };
+      tabs.appendChild(b);
+    });
+    if (game.kind === 'cards') playCards(); else playOrder();
+    window.scrollTo(0, 0);
+  }
+  function playEnd(box, msg, list, again) {
+    Snd.bloom();
+    box.insertAdjacentHTML('beforeend', '<div class="fb good">' + msg + '</div>' + (list || '')
+      + '<div class="dn-btns"><button class="btn" id="pl-again">한 판 더</button><button class="btn soft" id="pl-stop">그만하기</button></div>');
+    $('pl-again').onclick = again;
+    $('pl-stop').onclick = leavePlay;
+    $('pl-again').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  // ── 카드 짝 맞추기: 낱말과 뜻, 비슷한말끼리, 짝꿍 낱말끼리 ──
+  function pairOf(id) {
+    var z = zOf(id), it = itemOf(id);
+    if (z === 'daui' || z === 'dongeum') return [it.word, it.glosses[it.answer]];
+    if (z === 'kwangye') return it.rel === '유의' ? [it.a, it.b] : null;
+    if (z === 'bunryu') return it.m ? [it.w, it.m] : null;
+    if (z === 'sajeon') return it.type === 'base' && it.meaning ? [it.answer, it.meaning] : null;
+    return [it.phrase.replace('___', '…'), it.options[it.answer]];
+  }
+  function pickPairs(n) {
+    // 오늘 만난 낱말 먼저, 모자라면 모아 둔 낱말, 그래도 모자라면 다른 낱말로 채웁니다. 같은 글자의 카드는 겹치지 않게.
+    var cand = shuffle(game.ids).concat(shuffle(allOkIds()), shuffle(allIds())), out = [], seen = {};
+    cand.forEach(function (id) {
+      if (out.length >= n) return;
+      var p = pairOf(id);
+      if (!p || !p[0] || !p[1] || seen[p[0]] || seen[p[1]] || p[0] === p[1]) return;
+      seen[p[0]] = seen[p[1]] = 1;
+      out.push({ id: id, a: p[0], b: p[1] });
+    });
+    return out;
+  }
+  function playCards() {
+    var box = $('pl-box'), pairs = pickPairs(6), cards = [], open = null, lock = false, found = 0;
+    pairs.forEach(function (p, i) { cards.push({ pair: i, text: p.a }); cards.push({ pair: i, text: p.b }); });
+    cards = shuffle(cards);
+    box.innerHTML = qCard('<p class="ask big2">카드를 뒤집어 <b>짝</b>을 찾아요</p><p class="ask">낱말과 뜻, 비슷한말, 짝꿍 낱말이 서로 짝이에요.</p>')
+      + '<div class="pgrid" id="pgrid"></div>';
+    var grid = $('pgrid');
+    function flip(el, up) {
+      el.classList.toggle('down', !up);
+      el.setAttribute('aria-label', up ? el.dataset.text : '뒤집힌 카드');
+    }
+    cards.forEach(function (c) {
+      var b = document.createElement('button');
+      b.className = 'pcard down' + (c.text.length > 9 ? ' long' : '');
+      b.dataset.text = c.text;
+      b.innerHTML = '<span class="pc-back" aria-hidden="true">' + Art.acorn() + '</span><span class="pc-face">' + esc(c.text) + '</span>';
+      b.setAttribute('aria-label', '뒤집힌 카드');
+      b.onclick = function () {
+        if (lock || !b.classList.contains('down')) return;
+        flip(b, true);
+        if (!open) { open = { el: b, c: c }; return; }
+        var first = open; open = null;
+        if (first.c.pair === c.pair) {
+          first.el.classList.add('done'); b.classList.add('done');
+          Snd.good(); setMood('happy');
+          if (++found === pairs.length) finish();
+        } else {
+          lock = true;
+          setTimeout(function () { flip(first.el, false); flip(b, false); lock = false; }, 1000);
+        }
+      };
+      grid.appendChild(b);
+    });
+    function finish() {
+      playEnd(box, '짝을 모두 찾았어요!', '<p class="after-l">찾은 짝</p><div class="wlist">' + pairs.map(function (p) {
+        return '<div class="wcard"><div><div class="wc-w">' + esc(wordOf(p.id)) + '</div><div class="wc-m">' + esc(meanOf(p.id)) + '</div></div>' + sayBtn(sayOf(p.id)) + Art.scene(zOf(p.id)) + '</div>';
+      }).join('') + '</div>', playCards);
+    }
+  }
+
+  // ── 가나다 차례 놀이: 낱말 셋을 사전에 나오는 차례대로 누르기 ──
+  var CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  function cho(w) { var c = w.charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 ? CHO[Math.floor((c - 0xAC00) / 588)] : ''; }
+  function wordPool() {
+    var out = [], seen = {};
+    function add(w) { if (w && /^[가-힣]+$/.test(w) && !seen[w]) { seen[w] = 1; out.push(w); } }
+    function words(id) {
+      var z = zOf(id), it = itemOf(id);
+      if (z === 'daui' || z === 'dongeum') add(it.word);
+      else if (z === 'kwangye') { add(it.a); add(it.b); }
+      else if (z === 'bunryu') add(it.w);
+      else if (z === 'sajeon') { if (it.type === 'base') add(it.answer); else { add(it.a); add(it.b); } }
+    }
+    shuffle(game.ids).forEach(words);
+    shuffle(allOkIds()).forEach(words);
+    if (out.length < 15) shuffle(allIds()).forEach(words);
+    return out;
+  }
+  function playOrder() {
+    var box = $('pl-box'), pool = wordPool(), rounds = [], used = {}, r, i;
+    // 한 판에 다섯 번. 한 번에 낱말 셋(첫 글자가 서로 다른 것끼리)
+    for (r = 0; r < 5; r++) {
+      var set = [], firsts = {};
+      for (i = 0; i < pool.length && set.length < 3; i++) {
+        var w = pool[i];
+        if (used[w] || firsts[w[0]]) continue;
+        set.push(w); firsts[w[0]] = 1;
+      }
+      if (set.length < 3) break;
+      set.forEach(function (x) { used[x] = 1; });
+      rounds.push(set);
+    }
+    var ri = 0;
+    function round() {
+      var set = shuffle(rounds[ri]), right = set.slice().sort(function (a, b) { return a < b ? -1 : a > b ? 1 : 0; }), at = 0;
+      box.innerHTML = qCard('<p class="ask big2"><b>가나다 순서</b>대로 눌러요</p><p class="ask">국어사전에 먼저 나오는 낱말부터 차례로 누르세요. (' + (ri + 1) + ' / ' + rounds.length + ')</p>')
+        + '<div class="otray" id="otray"></div><div class="oslots" id="oslots">' + [1, 2, 3].map(function (n) { return '<span class="oslot"><i>' + n + '</i><b></b></span>'; }).join('') + '</div><div id="pl-after"></div>';
+      var tray = $('otray'), slots = $('oslots').children;
+      set.forEach(function (w) {
+        var b = document.createElement('button');
+        b.className = 'wchip'; b.textContent = w;
+        b.onclick = function () {
+          if (b.disabled) return;
+          if (w !== right[at]) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); setMood('tilt'); return; }
+          b.disabled = true; b.classList.add('gone');
+          slots[at].classList.add('on'); slots[at].querySelector('b').textContent = w;
+          at++;
+          if (at === 3) done();
+        };
+        tray.appendChild(b);
+      });
+      function done() {
+        Snd.good(); setMood('happy');
+        var cs = right.map(cho), distinct = cs[0] && cs[1] && cs[2] && cs[0] !== cs[1] && cs[1] !== cs[2];
+        var hint = distinct ? '<p class="after-l">첫소리가 ' + cs.join(' → ') + ' 차례예요</p>' : '<p class="after-l">첫소리가 같으면 그다음 소리를 견주어요</p>';
+        if (ri < rounds.length - 1) {
+          $('pl-after').innerHTML = '<div class="fb good">' + esc(right.join(' → ')) + '</div>' + hint + '<button class="btn" id="pl-next">다음</button>';
+          $('pl-next').onclick = function () { ri++; round(); window.scrollTo(0, 0); };
+        } else {
+          $('pl-after').innerHTML = '<div class="fb good">' + esc(right.join(' → ')) + '</div>' + hint;
+          playEnd($('pl-after'), '가나다 차례를 다 맞혔어요!', '', playOrder);
+        }
+      }
+    }
+    if (!rounds.length) { box.innerHTML = '<div class="empty">' + Art.sok('normal') + '<p>낱말을 조금 더 모으면 놀 수 있어요.</p></div>'; return; }
+    round();
   }
 
   // ═══════════ 서버와 맞추기 ═══════════
@@ -1178,6 +1371,7 @@
     });
     $('wd-listen').onclick = function () { if (wordId) Snd.say(sayOf(wordId)); };
     $('wd-fav').onclick = toggleFav;
+    $('pl-back').onclick = leavePlay;
     $('wd-close').onclick = function () { $('word').classList.add('hidden'); if (view === 'dex') renderDex(); };
     // 디딤돌 누르기(지나온 날·오늘만)
     function stoneOf(e) { var g = e.target.closest ? e.target.closest('.stone') : null; return g && g.classList.contains('open') ? +g.dataset.day : 0; }

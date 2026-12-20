@@ -37,12 +37,12 @@ service cloud.firestore {
         let d = request.resource.data;
         return d.keys().hasOnly(['v', 'nick', 'days', 'ok', 'w', 'miss', 'rc', 'fav', 'walked', 'prog', 'at', 'updatedAt'])
           && d.nick is string && d.nick.size() >= 1 && d.nick.size() <= 10
-          && d.days is map && d.days.size() <= 30
+          && d.days is map && d.days.size() <= 60
           && d.ok is map && d.ok.size() <= 6
-          && d.w is map && d.w.size() <= 192
-          && d.miss is map && d.miss.size() <= 192
+          && d.w is map && d.w.size() <= 312
+          && d.miss is map && d.miss.size() <= 312
           && d.rc is map && d.rc.size() <= 6
-          && (!('fav' in d) || (d.fav is map && d.fav.size() <= 192))
+          && (!('fav' in d) || (d.fav is map && d.fav.size() <= 312))
           && d.walked is list && d.walked.size() <= 400
           && (!('prog' in d) || d.prog is map)
           && d.at is number

@@ -54,3 +54,4 @@
   .zrow{grid-template-columns:1fr auto}
   .zrow .zbar{grid-column:1 / -1;order:3}
 }
+.t-jr{margin:2px 0 10px}

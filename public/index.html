@@ -54,6 +54,7 @@
       <a class="chip" data-dict href="#" target="_blank" rel="noopener"><span data-ico="book"></span>국어사전</a>
     </div>
     <p class="hello" id="hello"></p>
+    <div class="weeks jr hidden" id="journeys" role="tablist" aria-label="여행 고르기"></div>
     <div class="weeks" id="weeks" role="tablist" aria-label="주 고르기"></div>
     <div class="map" id="map"></div>
     <button class="btn" id="btn-start"></button>
@@ -108,6 +109,18 @@
     </div>
     <p class="sec-sub">틀린 낱말을 다시 탐험해요. 맞히면 낱말 창고에 들어가요.</p>
     <div id="wrong-body"></div>
+  </section>
+
+  <!-- ═══ 놀이 한 판 ═══ -->
+  <section id="view-play" class="view">
+    <div class="bar tight">
+      <button class="sq" id="pl-back" aria-label="뒤로"><span data-ico="back"></span></button>
+      <button class="sq" data-go="home" aria-label="홈으로"><span data-ico="home"></span></button>
+      <span class="bar-title">놀이 한 판</span>
+      <a class="sq" data-dict href="#" target="_blank" rel="noopener" aria-label="국어사전"><span data-ico="book"></span></a>
+    </div>
+    <div class="tabs" id="pl-tabs"></div>
+    <div id="pl-box"></div>
   </section>
 </div>
 
@@ -185,7 +198,7 @@
     </div>
     <button class="btn soft" id="set-switch">다른 사람으로 들어가기</button>
     <button class="btn" id="set-close">닫기</button>
-    <p class="ver">낱말 탐험대 v2.1 · <span id="ver"></span></p>
+    <p class="ver">낱말 탐험대 v2.2 · <span id="ver"></span></p>
   </div>
 </div>
 

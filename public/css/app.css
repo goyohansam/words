@@ -96,6 +96,8 @@ svg.ico{width:1.25em;height:1.25em;flex:none;display:block}
 .weeks{display:flex;gap:6px;margin-bottom:9px}
 .weeks button{flex:1;min-height:40px;border:none;border-radius:999px;background:#fff;color:var(--sub);box-shadow:0 3px 0 var(--line);font-family:var(--title);font-size:.98rem;padding:2px 0;white-space:nowrap}
 .weeks button.on{background:var(--main);color:var(--ink);box-shadow:0 3px 0 var(--main-deep)}
+.weeks.jr button{min-height:36px;font-size:.92rem}
+.weeks.jr button.on{background:#FFE08A;box-shadow:0 3px 0 #E8C25A}
 .map{background:var(--main-soft);border-radius:26px;box-shadow:0 5px 0 #BFE3CB;margin-bottom:13px;overflow:hidden}
 .map svg{display:block;width:100%;height:auto}
 .map .stone.open{cursor:pointer}
@@ -222,6 +224,26 @@ button.stat:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
 .wc-w small{font-family:var(--body);font-size:.85rem;color:var(--sub);margin-left:4px}
 .wc-m{color:var(--sub);font-size:.95rem;line-height:1.4}
 .wc-z{color:var(--sub);font-size:.85rem;opacity:.85}
+
+/* ── 놀이 한 판 ── */
+#view-play .q{margin-top:44px}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:6px}
+.pcard{position:relative;display:flex;align-items:center;justify-content:center;min-height:92px;border:3px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 4px 0 var(--line);padding:6px 5px;font-family:var(--title);font-size:1.12rem;line-height:1.25;text-align:center;color:var(--ink);overflow-wrap:anywhere}
+.pcard.long{font-family:var(--body);font-weight:700;font-size:.9rem;line-height:1.3}
+.pcard .pc-back{display:none}
+.pcard .pc-back svg{width:44px;height:44px}
+.pcard.down{background:var(--main-soft);border-color:#BFE3CB;box-shadow:0 4px 0 #BFE3CB}
+.pcard.down .pc-back{display:block}
+.pcard.down .pc-face{display:none}
+.pcard.down:active{transform:translateY(2px);box-shadow:0 2px 0 #BFE3CB}
+.pcard.done{border-color:var(--good);background:var(--good-soft);color:var(--good-ink);box-shadow:none}
+.otray{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;min-height:60px;margin-bottom:14px}
+.wchip.gone{visibility:hidden}
+.oslots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.oslot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:78px;border:3px dashed #B1A7EE;border-radius:18px;background:#fff;padding:6px 4px;text-align:center}
+.oslot i{font-style:normal;font-family:var(--title);font-size:.9rem;color:#4A3EA3;background:#DDD8FB;border-radius:999px;width:1.7em;height:1.7em;line-height:1.7em}
+.oslot b{font-family:var(--title);font-weight:400;font-size:1.15rem;min-height:1.4em}
+.oslot.on{border-style:solid;border-color:var(--good);background:var(--good-soft)}
 
 /* ── 뜻풀이 카드(아래에서 올라옴) ── */
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;pointer-events:none}
