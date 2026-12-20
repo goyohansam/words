@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#EAF4FD">
+<title>낱말 탐험대</title>
+<meta name="description" content="하루 한 걸음, 30일 낱말 산책 — 쏙쏙이와 함께 낱말 도토리를 모아요">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=__V__">
+<script>try{var f=+localStorage.getItem('nadmal2_fs');if(f===2||f===3)document.documentElement.className='fs'+f;}catch(e){}</script>
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══ 첫 화면: 들어가기 ═══ -->
+  <section id="view-login" class="view">
+    <div class="bar">
+      <a class="chip" id="hub-1" href="#"><span data-ico="home"></span>국어 공부방</a>
+      <button class="chip" id="btn-set-1" aria-label="글자 크기와 설정"><span data-ico="gear"></span>설정</button>
+    </div>
+    <div class="hero">
+      <div class="hero-art" id="hero-art"></div>
+      <h1>낱말 탐험대</h1>
+      <p class="sub">하루 한 걸음, 30일 낱말 산책</p>
+    </div>
+
+    <!-- 다시 온 사람 -->
+    <div class="card" id="login-back">
+      <p class="back-name" id="back-name"></p>
+      <button class="btn" id="btn-continue">이어서 걷기</button>
+      <button class="btn text" id="btn-other">다른 사람이에요</button>
+    </div>
+
+    <!-- 처음이거나 다른 사람 -->
+    <div class="card" id="login-form">
+      <label class="field" for="in-nick">별명</label>
+      <input class="input" type="text" id="in-nick" maxlength="10" placeholder="예: 봄이" autocomplete="off" enterkeyhint="next">
+      <label class="field" for="in-pin">비밀 숫자 4자리</label>
+      <input class="input pin" type="text" id="in-pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="○○○○" autocomplete="off" enterkeyhint="go">
+      <p class="note">진짜 이름 말고 별명을 써 주세요. 별명과 숫자가 같으면 어느 기기에서든 내 산책길이 따라와요.</p>
+      <button class="btn" id="btn-enter">들어가기</button>
+      <p class="msg" id="login-msg" role="status"></p>
+    </div>
+  </section>
+
+  <!-- ═══ 홈: 산책길 지도 ═══ -->
+  <section id="view-home" class="view">
+    <div class="bar">
+      <button class="chip" id="btn-snd" aria-label="소리 켜기·끄기"></button>
+      <a class="chip" data-dict href="#" target="_blank" rel="noopener"><span data-ico="book"></span>국어사전</a>
+    </div>
+    <p class="hello" id="hello"></p>
+    <div class="weeks" id="weeks" role="tablist" aria-label="주 고르기"></div>
+    <div class="map" id="map"></div>
+    <button class="btn" id="btn-start"></button>
+    <div class="stats">
+      <div class="stat" id="st-walk"></div>
+      <button class="stat" id="st-acorn"></button>
+      <button class="stat" id="st-wrong"></button>
+    </div>
+    <h2 class="sec">구역 복습 코너</h2>
+    <p class="sec-sub">구역을 산책할 때마다 문제가 쌓여요. 모은 문제로 언제든 복습해요.</p>
+    <div id="zcards"></div>
+    <a class="hub" id="hub-2" href="#"><span data-ico="home"></span><span class="hub-t">국어 공부방 바로가기<small>다른 공부 앱도 만나 보세요</small></span><span class="hub-a" aria-hidden="true">→</span></a>
+  </section>
+
+  <!-- ═══ 산책(문제) ═══ -->
+  <section id="view-walk" class="view">
+    <div class="bar tight">
+      <button class="sq" data-go="home" aria-label="뒤로"><span data-ico="back"></span></button>
+      <button class="sq" data-go="home" aria-label="홈으로"><span data-ico="home"></span></button>
+      <div class="acorns" id="acorns" aria-hidden="true"></div>
+      <a class="sq" data-dict href="#" target="_blank" rel="noopener" aria-label="국어사전"><span data-ico="book"></span></a>
+    </div>
+    <div class="zband" id="zband"></div>
+    <div id="qbox"></div>
+  </section>
+
+  <!-- ═══ 산책 끝 ═══ -->
+  <section id="view-done" class="view">
+    <div class="done" id="done"></div>
+  </section>
+
+  <!-- ═══ 낱말 창고 ═══ -->
+  <section id="view-dex" class="view">
+    <div class="bar tight">
+      <button class="sq" data-go="home" aria-label="뒤로"><span data-ico="back"></span></button>
+      <button class="sq" data-go="home" aria-label="홈으로"><span data-ico="home"></span></button>
+      <span class="bar-title">낱말 창고</span>
+      <a class="sq" data-dict href="#" target="_blank" rel="noopener" aria-label="국어사전"><span data-ico="book"></span></a>
+    </div>
+    <p class="sec-sub" id="dex-count"></p>
+    <div class="tabs" id="dex-tabs"></div>
+    <div id="dex"></div>
+  </section>
+
+  <!-- ═══ 오답 낱말장 ═══ -->
+  <section id="view-wrong" class="view">
+    <div class="bar tight">
+      <button class="sq" data-go="home" aria-label="뒤로"><span data-ico="back"></span></button>
+      <button class="sq" data-go="home" aria-label="홈으로"><span data-ico="home"></span></button>
+      <span class="bar-title">오답 낱말장</span>
+      <a class="sq" data-dict href="#" target="_blank" rel="noopener" aria-label="국어사전"><span data-ico="book"></span></a>
+    </div>
+    <p class="sec-sub">틀린 낱말을 다시 탐험해요. 맞히면 낱말 창고에 들어가요.</p>
+    <div id="wrong-body"></div>
+  </section>
+</div>
+
+<!-- 아래 메뉴 -->
+<nav class="nav hidden" id="nav" aria-label="메뉴">
+  <div class="nav-in">
+    <button data-nav="home"><span data-ico="home"></span>홈</button>
+    <button data-nav="dex"><span data-ico="acorn"></span>낱말 창고</button>
+    <button data-nav="set"><span data-ico="gear"></span>설정</button>
+  </div>
+</nav>
+
+<!-- 뜻풀이 카드(답을 고르면 아래에서 올라옴) -->
+<div class="sheet hidden" id="sheet">
+  <div class="sheet-in" id="sheet-in">
+    <div class="sh-head">
+      <div class="sh-say" id="sh-say"></div>
+      <button class="listen sm" id="sh-listen"></button>
+    </div>
+    <p class="sh-d" id="sh-d"></p>
+    <a class="sh-dict hidden" id="sh-dict" href="#" target="_blank" rel="noopener"></a>
+    <button class="btn" id="btn-next">다음</button>
+    <p class="sh-hint hidden" id="sh-hint">다른 보기를 눌러 뜻을 비교해 봐요</p>
+  </div>
+</div>
+
+<!-- 알림 창 -->
+<div class="modal hidden" id="modal" role="dialog" aria-modal="true">
+  <div class="modal-in">
+    <div class="modal-art hidden" id="modal-art"></div>
+    <p class="modal-title" id="modal-title"></p>
+    <p class="modal-msg" id="modal-msg"></p>
+    <button class="btn" id="modal-yes"></button>
+    <button class="btn soft" id="modal-no"></button>
+  </div>
+</div>
+
+<!-- 설정 창 -->
+<div class="modal hidden" id="set" role="dialog" aria-modal="true">
+  <div class="modal-in">
+    <p class="modal-title" style="margin-bottom:14px">설정</p>
+    <div class="set-row">
+      <span>글자 크기</span>
+      <div class="fs-pick" id="fs-pick">
+        <button data-fs="1" aria-label="보통">가</button>
+        <button data-fs="2" aria-label="크게">가</button>
+        <button data-fs="3" aria-label="아주 크게">가</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <span>소리 <small style="font-family:var(--body);color:var(--sub)">(딩동 · 콩)</small></span>
+      <div class="fs-pick seg" id="snd-pick">
+        <button data-snd="1">켜기</button>
+        <button data-snd="0">끄기</button>
+      </div>
+    </div>
+    <div class="set-row" id="set-me">
+      <span id="set-nick"></span>
+      <p class="set-sync" id="set-sync"></p>
+    </div>
+    <button class="btn soft" id="set-switch">다른 사람으로 들어가기</button>
+    <button class="btn" id="set-close">닫기</button>
+    <p class="ver">낱말 탐험대 v2.0 · <span id="ver"></span></p>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script>window.APP_V='__V__';</script>
+<script src="js/config.js?v=__V__"></script>
+<script src="js/data.js?v=__V__"></script>
+<script src="js/art.js?v=__V__"></script>
+<script src="js/sound.js?v=__V__"></script>
+<script src="js/app.js?v=__V__"></script>
+</body>
+</html>
