@@ -244,6 +244,13 @@ button.stat:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
   background:var(--ground);color:var(--ink);font-family:var(--title);font-size:1rem;box-shadow:0 3px 0 var(--line);flex:none;
 }
 .listen:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.listen.sm{min-height:40px;padding:4px 13px;font-size:.95rem}
+.listen.on{background:#FFE3EC;box-shadow:0 3px 0 #F6BFD1}
+.q-snd{display:flex;justify-content:center;margin-top:10px}
+.q-snd:empty{display:none}
+.wc-s{flex:none;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:50%;background:var(--ground);color:var(--ink)}
+.wc-s:active{transform:translateY(1px)}
+.wc-s svg.ico{width:20px;height:20px}
 
 /* ── 산책 끝 ── */
 .done{text-align:center;padding-top:4px}
@@ -259,6 +266,12 @@ button.stat:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
 .flowers{display:flex;justify-content:center;align-items:center;gap:4px;margin-bottom:12px;font-family:var(--title);color:#A0345F}
 .flowers svg{width:34px;height:34px}
 .dn-btns{margin-top:6px}
+.today{background:#FFF6D6;border-radius:22px;box-shadow:0 4px 0 #EBD68C;padding:14px 14px 15px;margin-bottom:14px;text-align:center}
+.td-h{font-family:var(--title);font-size:1.1rem;color:#7A5600}
+.td-g{color:var(--sub);font-size:.92rem;margin-bottom:6px}
+.td-s{font-family:var(--title);font-size:clamp(1.3rem,5.4vw,1.55rem);line-height:1.4;margin-bottom:10px}
+.td-s b{font-weight:400;color:var(--main-ink);background:#fff;border-radius:8px;padding:0 5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.today .listen{background:#fff;box-shadow:0 3px 0 #EBD68C}
 .pfall{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}
 .pfall i{position:absolute;top:-24px;width:12px;height:16px;border-radius:4px;opacity:0;animation:fall 2s ease-in forwards}
 @keyframes fall{0%{opacity:0;transform:translateY(0) rotate(0)}12%{opacity:.95}100%{opacity:0;transform:translateY(78vh) rotate(340deg)}}
@@ -274,10 +287,27 @@ button.stat:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
 .dx-w{display:block;font-family:var(--title);font-size:1.12rem;line-height:1.3;padding-right:24px}
 .dx-m{display:block;color:var(--sub);font-size:.92rem;line-height:1.4;margin-top:2px}
 .dx-e{display:block;font-size:.9rem;line-height:1.4;margin-top:5px}
-.dx-s{position:absolute;right:9px;top:8px;opacity:.55}
+.dx-s{position:absolute;right:9px;top:8px}
 .dx-s svg.ico{width:20px;height:20px}
+.tab svg.ico{width:20px;height:20px}
+.shelf{display:flex;align-items:center;gap:12px;border-radius:20px;padding:10px 12px;margin-bottom:12px}
+.shelf svg.fbadge{width:56px;height:56px;flex:none}
+.sf-t{flex:1;min-width:0}
+.sf-n{font-family:var(--title);font-size:1.15rem;line-height:1.25}
+.sf-c{font-family:var(--title);font-size:.98rem}
+.sf-bar{height:10px;border-radius:999px;background:rgba(255,255,255,.75);overflow:hidden;margin-top:4px}
+.sf-bar i{display:block;height:100%;border-radius:999px}
+.slots{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-bottom:8px}
+.slots svg{width:24px;height:24px}
+.wd-zone{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 14px 3px 6px;font-family:var(--title);font-size:.98rem;margin-bottom:10px}
+.wd-zone svg.scene{width:30px;height:30px}
+.wd-w{font-family:var(--title);font-size:clamp(1.7rem,7vw,2.1rem);line-height:1.3}
+.wd-m{font-size:1.12rem;margin-top:6px}
+.wd-e{color:var(--sub);font-size:1.05rem;margin-top:6px}
+.wd-btns{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:16px 0}
 .empty{text-align:center;color:var(--sub);padding:26px 10px;font-size:1.05rem}
 .empty svg{display:block;width:96px;height:auto;margin:0 auto 8px}
+.empty svg.ico{width:56px;height:56px}
 
 /* ── 창(모달)·알림 ── */
 .modal{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(46,42,53,.45)}

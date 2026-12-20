@@ -1,0 +1,56 @@
+/* 낱말 탐험대 — 선생님용 화면 (휴대폰·컴퓨터 모두) */
+#t-app{max-width:1280px;margin:0 auto;padding:16px 16px 60px}
+.t-view{display:none}
+.t-view.on{display:block}
+#t-gate .card{max-width:440px;margin:0 auto}
+.t-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.t-top h1{font-size:1.6rem}
+.t-actions{display:flex;flex-wrap:wrap;gap:8px}
+.t-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.t-stat{background:#fff;border-radius:20px;padding:12px 14px;box-shadow:0 4px 0 var(--line)}
+.t-stat b{display:block;font-family:var(--title);font-weight:400;font-size:1.7rem;line-height:1.2;color:var(--main-ink)}
+.t-stat b small{font-family:var(--body);font-size:1rem;margin-left:3px;color:var(--sub)}
+.t-stat span{color:var(--sub);font-size:.95rem}
+.t-card{margin-bottom:16px;padding:16px}
+.t-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.t-head h2{font-size:1.35rem}
+.t-sort{display:flex;flex-wrap:wrap;gap:6px}
+.t-sort .tab{min-height:40px;font-size:.92rem;padding:5px 12px;background:var(--ground);box-shadow:none}
+.t-sort .tab.on{background:var(--main)}
+.t-legend{color:var(--sub);font-size:.9rem;margin:4px 0 10px;line-height:2}
+.t-legend .cell{margin:0 2px 0 8px}
+.t-hint{margin-left:6px}
+.t-scroll{overflow-x:auto}
+.t-table{border-collapse:separate;border-spacing:2px;width:100%;font-size:.92rem}
+.t-table th{font-family:var(--title);font-weight:400;color:var(--sub);font-size:.82rem;white-space:nowrap;padding:3px 4px}
+.t-table th.d{color:var(--ink);border-radius:8px;min-width:28px}
+.t-table th.wk{border-left:3px solid transparent}
+.t-table td{text-align:center;white-space:nowrap;padding:1px}
+.t-table td.nm{text-align:left;font-family:var(--title);font-size:1.02rem;position:sticky;left:0;z-index:1;background:#fff;padding-right:8px;max-width:8em;overflow:hidden;text-overflow:ellipsis}
+.t-table th.nm{position:sticky;left:0;z-index:1;background:#fff;text-align:left}
+.t-table td.dim{color:var(--sub);font-size:.86rem}
+.t-table td.num{padding:1px 6px}
+.cell{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;font-family:var(--title);font-size:.9rem}
+.cell.s0{background:#F1F5FA;color:#B7C3D2}
+.cell.s1{background:#FFF1C9;color:#7A5600}
+.cell.s2{background:var(--good-soft);color:var(--good-ink)}
+.cell.s3{background:var(--good-soft);color:var(--good-ink);box-shadow:0 0 0 2px #EE9DBB}
+.t-empty{color:var(--sub);text-align:center;padding:20px 0}
+.zrow{display:grid;grid-template-columns:9.5em 1fr 9em;gap:10px;align-items:center;padding:7px 2px}
+.zrow .zn{font-family:var(--title);font-size:1.02rem}
+.zrow .zbar{height:16px;border-radius:999px;background:#F1F5FA;overflow:hidden}
+.zrow .zbar i{display:block;height:100%;border-radius:999px}
+.zrow .zc{color:var(--sub);font-size:.9rem;text-align:right;white-space:nowrap}
+.zrow .zc b{font-family:var(--title);font-weight:400;color:var(--ink);font-size:1.05rem}
+.mrow{display:grid;grid-template-columns:2.2em 1fr auto;gap:4px 10px;align-items:center;padding:9px 2px;border-bottom:1.5px dashed var(--line)}
+.mrow:last-child{border-bottom:none}
+.mrow .rk{font-family:var(--title);color:var(--main-ink);text-align:center}
+.mrow .ex{font-family:var(--title);font-size:1.05rem;line-height:1.3}
+.mrow .ex small{display:block;font-family:var(--body);color:var(--sub);font-size:.86rem}
+.mrow .ct{color:var(--sub);font-size:.9rem;text-align:right;white-space:nowrap}
+.mrow .ct b{font-family:var(--title);font-weight:400;color:var(--ink);font-size:1.05rem}
+@media (max-width:700px){
+  .t-stats{grid-template-columns:1fr 1fr}
+  .zrow{grid-template-columns:1fr auto}
+  .zrow .zbar{grid-column:1 / -1;order:3}
+}

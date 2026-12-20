@@ -2,7 +2,6 @@ rules_version = '2';
 // 낱말 탐험대 v2.0 보안 규칙
 // · 학생: 별명+비밀 숫자 4자리로 만든 열쇠를 내세운 기기만 그 산책 기록 한 장을 읽고 쓴다.
 // · 선생님: 선생님 번호를 맞힌 기기(teachers/{기기} 문서가 있으면 선생님)는 모든 기록을 "읽기만" 한다.
-//   (선생님용 화면은 2단계에서 만듭니다. 그때 규칙을 다시 게시하지 않아도 되도록 미리 넣어 둡니다.)
 // · 지우기는 아무도 못 한다.
 // · 열쇠를 바꿔 내세우는 횟수는 기기 번호마다 30번으로 묶어 마구 찍어 맞히지 못하게 한다.
 service cloud.firestore {
@@ -36,13 +35,14 @@ service cloud.firestore {
     match /explorers/{key} {
       function okExplorer() {
         let d = request.resource.data;
-        return d.keys().hasOnly(['v', 'nick', 'days', 'ok', 'w', 'miss', 'rc', 'walked', 'prog', 'at', 'updatedAt'])
+        return d.keys().hasOnly(['v', 'nick', 'days', 'ok', 'w', 'miss', 'rc', 'fav', 'walked', 'prog', 'at', 'updatedAt'])
           && d.nick is string && d.nick.size() >= 1 && d.nick.size() <= 10
           && d.days is map && d.days.size() <= 30
           && d.ok is map && d.ok.size() <= 6
           && d.w is map && d.w.size() <= 192
           && d.miss is map && d.miss.size() <= 192
           && d.rc is map && d.rc.size() <= 6
+          && (!('fav' in d) || (d.fav is map && d.fav.size() <= 192))
           && d.walked is list && d.walked.size() <= 400
           && (!('prog' in d) || d.prog is map)
           && d.at is number
@@ -55,7 +55,7 @@ service cloud.firestore {
 
     // ── 선생님 ──
     // 선생님 번호는 알아볼 수 없게 바꾼 글자(hash)로만 저장한다.
-    // 번호가 아직 없을 때(맨 처음 한 번)는 누구나 정할 수 있다 → 선생님용 화면이 생기면 선생님이 먼저 정할 것.
+    // 번호가 아직 없을 때(맨 처음 한 번)는 누구나 정할 수 있다 → 규칙을 게시하자마자 선생님이 teacher.html 에서 먼저 정할 것.
     match /admin/secret {
       allow get: if isTeacher();
       allow create: if signedIn()

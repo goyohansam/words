@@ -205,3 +205,102 @@ var YEONEO = [
 ];
 
 window.BANKS = { daui: DAUI, dongeum: DONGEUM, kwangye: KWANGYE, bunryu: BUNRYU, sajeon: SAJEON, yeoneo: YEONEO };
+
+// ═══════════ 오늘의 한마디 ═══════════
+// 그날 산책을 끝내면 보여 주는 문장 하나("오늘 아이에게 이 말을 해 보세요").
+// 그날 만난 낱말이 들어간 쉬운 말입니다. [ ] 안의 글자는 화면에서 도드라지게 보입니다.
+// 고칠 때는 따옴표 안의 글자만 바꾸면 됩니다.
+window.TODAY = {
+  1:  '우리 같이 [밥 먹자].',
+  2:  '밖에 [눈]이 와. 같이 보러 갈까?',
+  3:  '꽃이 참 [예쁘다]. 그렇지?',
+  4:  '오늘 [학교]에서 뭐 했어?',
+  5:  '오늘도 [즐겁게] 놀았어?',
+  6:  '자기 전에 [이를 닦자].',
+  7:  '[친구]랑 사이좋게 놀았어?',
+  8:  '밥 먹기 전에 [손을 씻자].',
+  9:  '[김]에 밥 싸 먹을까?',
+  10: '국이 [뜨거워]. 천천히 먹어.',
+  11: '우리 [가족] 모두 사랑해.',
+  12: '밖이 [추워]. 옷 따뜻하게 입자.',
+  13: '나가자. [신발 신자].',
+  14: '오늘 무슨 그림 [그렸어]?',
+  15: '길 건널 때는 엄마 [손을 잡자].',
+  16: '밥 먹자. [상] 차리는 것 좀 도와줄래?',
+  17: '엄마를 [도와줘서] 고마워.',
+  18: '네 [웃음]이 엄마는 참 좋아.',
+  19: '오늘 누구랑 [놀았어]?',
+  20: '잘 자. 좋은 [꿈 꿔].',
+  21: '이제 잘 시간이야. [불 끄자].',
+  22: '어느새 [키가] 많이 [컸네]!',
+  23: '주말에 [시내]에 같이 나가 볼까?',
+  24: '오늘 많이 [피곤했지]? 푹 쉬어.',
+  25: '엄마는 너를 많이 [사랑]해.',
+  26: '[하늘]이 참 파랗다. 그렇지?',
+  27: '[약속 지켜] 줘서 고마워.',
+  28: '저기 봐, [꽃이 피었어]!',
+  29: '여기서 같이 [사진 찍자].',
+  30: '엄마가 [낱말 공부] 30일을 다 했어!'
+};
+
+// ═══════════ 문제 번호와 낱말 꺼내기 (학생 화면·선생님 화면이 함께 씀) ═══════════
+(function () {
+  var BANKS = window.BANKS, ZONES = window.ZONES, ZORDER = window.ZORDER;
+  // 문제 하나의 이름은 "구역-차례"(예: daui-3). 기록에는 이 이름만 남깁니다.
+  function mkId(z, i) { return z + '-' + i; }
+  function zOf(id) { return id.slice(0, id.lastIndexOf('-')); }
+  function iOf(id) { return +id.slice(id.lastIndexOf('-') + 1); }
+  function itemOf(id) { var b = BANKS[zOf(id)]; return b ? b[iOf(id)] : null; }
+  function validId(id) { return typeof id === 'string' && id.indexOf('-') > 0 && !!itemOf(id); }
+
+  // 낱말 창고·오답 낱말장에 보여 줄 낱말 / 뜻 / 예 / 읽어 줄 말
+  function wordOf(id) {
+    var z = zOf(id), it = itemOf(id);
+    if (z === 'daui' || z === 'dongeum') return it.word;
+    if (z === 'kwangye') return it.a + (it.rel === '유의' ? ' ≒ ' : ' ↔ ') + it.b;
+    if (z === 'bunryu') return it.w;
+    if (z === 'sajeon') return it.type === 'base' ? it.answer : it.first;
+    return it.phrase.replace('___', it.options[it.answer]);
+  }
+  function meanOf(id) {
+    var z = zOf(id), it = itemOf(id);
+    if (z === 'daui' || z === 'dongeum') return it.glosses[it.answer];
+    if (z === 'kwangye') return it.g;
+    if (z === 'bunryu') return (it.h ? it.h + ' · ' : '') + (it.m || '');
+    if (z === 'sajeon') return it.type === 'base' ? it.meaning : '가나다 순서: ' + it.first + ' → ' + (it.first === it.a ? it.b : it.a);
+    return it.glosses[it.answer];
+  }
+  function exOf(id) {
+    var z = zOf(id), it = itemOf(id);
+    if (z === 'daui') return it.target;
+    if (z === 'dongeum') return it.sentence;
+    if (z === 'bunryu') return it.cat;
+    if (z === 'sajeon') return it.type === 'base' ? it.shown + ' → ' + it.answer : '';
+    return '';
+  }
+  function sayOf(id) {
+    var z = zOf(id), it = itemOf(id);
+    if (z === 'daui') return it.target;
+    if (z === 'dongeum') return it.sentence;
+    if (z === 'kwangye') return it.a + ', ' + it.b;
+    if (z === 'bunryu') return it.w;
+    if (z === 'sajeon') return it.type === 'base' ? it.answer : it.first;
+    return it.phrase.replace('___', it.options[it.answer]);
+  }
+
+  // 그날의 종류: 구역 이름 · 'review'(7일째) · 'mixed'(29일) · 'grad'(30일)
+  function dayKind(day) {
+    if (day >= 30) return 'grad';
+    if (day === 29) return 'mixed';
+    var w = (day - 1) % 7;
+    return w === 6 ? 'review' : ZORDER[w];
+  }
+  function dayName(day) {
+    var k = dayKind(day);
+    return k === 'review' ? '복습 산책' : k === 'mixed' ? '종합 탐험' : k === 'grad' ? '졸업 산책' : ZONES[k].name;
+  }
+  window.W = {
+    mkId: mkId, zOf: zOf, iOf: iOf, itemOf: itemOf, validId: validId,
+    wordOf: wordOf, meanOf: meanOf, exOf: exOf, sayOf: sayOf, dayKind: dayKind, dayName: dayName
+  };
+})();

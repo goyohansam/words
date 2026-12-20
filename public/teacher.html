@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#EAF4FD">
+<title>낱말 탐험대 · 선생님</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=__V__">
+<link rel="stylesheet" href="css/teacher.css?v=__V__">
+</head>
+<body>
+<div id="t-app">
+
+  <!-- 들어가기 -->
+  <section id="t-gate" class="t-view on">
+    <div class="hero">
+      <h1 style="font-size:2rem">낱말 탐험대 · 선생님</h1>
+      <p class="sub" id="gate-sub">연결하고 있어요…</p>
+    </div>
+    <div class="card hidden" id="gate-card">
+      <label class="field" for="t-code" id="gate-label">선생님 번호</label>
+      <input class="input" type="password" id="t-code" autocomplete="off" maxlength="40">
+      <div class="hidden" id="gate-again">
+        <label class="field" for="t-code2">한 번 더</label>
+        <input class="input" type="password" id="t-code2" autocomplete="off" maxlength="40">
+      </div>
+      <p class="note hidden" id="gate-note"></p>
+      <div style="height:14px"></div>
+      <button class="btn" id="t-enter">들어가기</button>
+      <p class="msg" id="gate-msg" role="status"></p>
+    </div>
+  </section>
+
+  <!-- 진도 -->
+  <section id="t-list" class="t-view">
+    <div class="t-top">
+      <h1>낱말 탐험대 · 선생님</h1>
+      <div class="t-actions">
+        <button class="chip" id="t-refresh">새로 고침</button>
+        <button class="chip" id="t-csv">엑셀로 받기</button>
+        <a class="chip" href="./">학생 화면</a>
+        <button class="chip" id="t-leave">나가기</button>
+      </div>
+    </div>
+    <div class="t-stats" id="t-stats"></div>
+
+    <div class="card t-card">
+      <div class="t-head">
+        <h2>진도표</h2>
+        <div class="t-sort" id="t-sort">
+          <button class="tab on" data-sort="recent">최근에 온 순</button>
+          <button class="tab" data-sort="name">별명 순</button>
+          <button class="tab" data-sort="walk">많이 걸은 순</button>
+        </div>
+      </div>
+      <p class="t-legend">
+        <span class="cell s0">·</span> 아직
+        <span class="cell s1">3</span> 걷는 중(푼 문제 수)
+        <span class="cell s2">4</span> 끝냄(맞힌 수)
+        <span class="cell s3">5</span> 다시 걸음(분홍 테두리)
+        <span class="t-hint">· 날짜 칸 색은 구역 색이에요. 칸에 마우스를 올리면 자세히 보여요.</span>
+      </p>
+      <div class="t-scroll"><table class="t-table" id="t-table"></table></div>
+      <p class="t-empty hidden" id="t-empty">아직 들어온 학생이 없어요.</p>
+    </div>
+
+    <div class="card t-card">
+      <div class="t-head"><h2>구역별 맞힌 비율</h2></div>
+      <p class="t-legend">학생들이 풀어 본 문제 가운데 맞힌 적이 있는 문제의 비율이에요. 낮은 구역을 수업에서 더 다뤄 보세요.</p>
+      <div id="t-zones"></div>
+    </div>
+
+    <div class="card t-card">
+      <div class="t-head">
+        <h2>많이 틀린 낱말</h2>
+        <div class="t-sort" id="t-mz"></div>
+      </div>
+      <p class="t-legend">반 전체가 어려워하는 낱말이에요. 수업에서 다시 다뤄 보세요.</p>
+      <div id="t-miss"></div>
+    </div>
+    <p class="ver">보기만 합니다(고치거나 지울 수 없어요) · <span id="t-time"></span></p>
+  </section>
+</div>
+
+<script>window.APP_V='__V__';</script>
+<script src="js/config.js?v=__V__"></script>
+<script src="js/data.js?v=__V__"></script>
+<script src="js/teacher.js?v=__V__"></script>
+</body>
+</html>
